@@ -209,8 +209,13 @@ class TrackingRunner:
                 #    tracker.restart()
                 #    print(f"{tracker.__str__()}: WARNING restarted tracker")
 
-            tracker.to(tracker.DEVICE)
-            print(f"{str(tracker)}: Running on {tracker.DEVICE} ...")
+            # Force CPU for YOLO models (Keypoints and Players) due to MPS issues
+            if "keypoints_tracker" in str(tracker) or "players_tracker" in str(tracker):
+                tracker.to("cpu")
+                print(f"{str(tracker)}: Forced running on cpu due to compatibility issues ...")
+            else:
+                tracker.to(tracker.DEVICE)
+                print(f"{str(tracker)}: Running on {tracker.DEVICE} ...")
 
             frame_generator = sv.get_video_frames_generator(
                 self.video_path,
